@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Security Module</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <script src="app.js?v=2" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </div>
+      <div>
+        <h1>Password Security</h1>
+        <p>Applied Programming PW</p>
+      </div>
+    </div>
+
+    <div class="nav-label">Modules</div>
+    <nav class="nav">
+      <button class="nav-btn active" data-page="strength">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Strength Verifier
+      </button>
+      <button class="nav-btn" data-page="password">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        Password Generator
+      </button>
+      <button class="nav-btn" data-page="passphrase">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+        Passphrase Generator
+      </button>
+      <button class="nav-btn" data-page="twofa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        Two-Factor Auth (2FA)
+      </button>
+      <button class="nav-btn" data-page="breach">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Breach Checker
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="status-dot">Online</span>
+      <a href="/docs" target="_blank">Swagger /docs</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 1. Strength Verifier -->
+    <section id="page-strength" class="page active">
+      <div class="topbar">
+        <div>
+          <h2>Password Strength Verifier</h2>
+          <p>Analyze password length, character distribution, and estimated entropy.</p>
+        </div>
+        <span class="page-badge">Entropy &amp; Diversity</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-tag">Strength Analysis</div>
+          <div class="output-wrap mb-12">
+            <input id="str-input" type="password" placeholder="Enter password to evaluate..." />
+            <button id="str-toggle" class="icon-btn" title="Show/Hide">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+
+          <div class="row mb-16">
+            <button id="str-btn" class="btn btn-primary grow">Analyze</button>
+            <button id="str-clear" class="btn btn-neutral">Clear</button>
+          </div>
+
+          <div class="row row-between">
+            <span style="font-size: 13px; color: var(--muted);">Overall Rating</span>
+            <span id="str-label" style="font-size: 14px; font-weight: 700;">-</span>
+          </div>
+
+          <div class="segments" id="str-segments">
+            <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-tile">
+              <div id="stat-len" class="stat-val">-</div>
+              <div class="stat-lbl">Length</div>
+            </div>
+            <div class="stat-tile">
+              <div id="stat-ent" class="stat-val">-</div>
+              <div class="stat-lbl">Entropy (bits)</div>
+            </div>
+            <div class="stat-tile">
+              <div id="stat-pool" class="stat-val">-</div>
+              <div class="stat-lbl">Pool Size</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-tag">Character Distribution</div>
+          <div class="dist-item">
+            <span>Uppercase</span>
+            <div class="dist-track"><div id="dist-upper" class="dist-fill" style="background: var(--blue);"></div></div>
+            <span id="cnt-upper" class="dist-count">0</span>
+          </div>
+          <div class="dist-item">
+            <span>Lowercase</span>
+            <div class="dist-track"><div id="dist-lower" class="dist-fill" style="background: var(--green);"></div></div>
+            <span id="cnt-lower" class="dist-count">0</span>
+          </div>
+          <div class="dist-item">
+            <span>Digits</span>
+            <div class="dist-track"><div id="dist-digits" class="dist-fill" style="background: var(--yellow);"></div></div>
+            <span id="cnt-digits" class="dist-count">0</span>
+          </div>
+          <div class="dist-item mb-18">
+            <span>Symbols</span>
+            <div class="dist-track"><div id="dist-symbols" class="dist-fill" style="background: var(--violet);"></div></div>
+            <span id="cnt-symbols" class="dist-count">0</span>
+          </div>
+
+          <div class="section-tag">Suggestions</div>
+          <ul id="str-suggestions" class="sug-list">
+            <li>Enter a password and click Analyze.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Password Generator -->
+    <section id="page-password" class="page">
+      <div class="topbar">
+        <div>
+          <h2>Secure Password Generator</h2>
+          <p>Cryptographically secure random generation using Python's secrets CSPRNG.</p>
+        </div>
+        <span class="page-badge">CSPRNG</span>
+      </div>
+
+      <div class="card card-narrow">
+        <div class="section-tag">Generated Password</div>
+        <div class="output-wrap">
+          <input id="pwd-out" type="text" readonly placeholder="Click Generate Password..." />
+          <button id="pwd-copy" class="icon-btn" title="Copy password">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+
+        <div class="slider-header">
+          <span>Password Length</span>
+          <span id="pwd-len-val" class="mono-pill">16 chars</span>
+        </div>
+        <input id="pwd-len" type="range" min="6" max="64" value="16" />
+
+        <div class="tile-grid">
+          <label class="opt-tile">
+            <span>A-Z (Uppercase)</span>
+            <span class="switch"><input id="pwd-upper" type="checkbox" checked /><span class="switch-track"></span></span>
+          </label>
+          <label class="opt-tile">
+            <span>a-z (Lowercase)</span>
+            <span class="switch"><input id="pwd-lower" type="checkbox" checked /><span class="switch-track"></span></span>
+          </label>
+          <label class="opt-tile">
+            <span>0-9 (Digits)</span>
+            <span class="switch"><input id="pwd-digits" type="checkbox" checked /><span class="switch-track"></span></span>
+          </label>
+          <label class="opt-tile">
+            <span>!@#$ (Symbols)</span>
+            <span class="switch"><input id="pwd-symbols" type="checkbox" checked /><span class="switch-track"></span></span>
+          </label>
+        </div>
+
+        <button id="pwd-gen" class="btn btn-primary btn-full">Generate Password</button>
+        <div id="pwd-status" class="status-line"></div>
+      </div>
+    </section>
+
+    <!-- 3. Passphrase Generator -->
+    <section id="page-passphrase" class="page">
+      <div class="topbar">
+        <div>
+          <h2>Passphrase Generator</h2>
+          <p>Generate human-memorable, high-entropy passphrases using Diceware word selection.</p>
+        </div>
+        <span class="page-badge">Diceware</span>
+      </div>
+
+      <div class="card card-narrow">
+        <div class="section-tag">Generated Passphrase</div>
+        <div class="output-wrap">
+          <input id="pp-out" type="text" readonly placeholder="Click Generate Passphrase..." />
+          <button id="pp-copy" class="icon-btn" title="Copy passphrase">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+
+        <div class="slider-header">
+          <span>Word Count</span>
+          <span id="pp-words-val" class="mono-pill">5 words</span>
+        </div>
+        <input id="pp-words" type="range" min="3" max="12" value="5" />
+
+        <div class="tile-grid">
+          <div class="opt-tile" style="cursor: default;">
+            <span>Separator</span>
+            <input id="pp-sep" class="sep-input" type="text" value="-" maxlength="5" />
+          </div>
+          <label class="opt-tile">
+            <span>Capitalize Words</span>
+            <span class="switch"><input id="pp-cap" type="checkbox" /><span class="switch-track"></span></span>
+          </label>
+        </div>
+
+        <button id="pp-gen" class="btn btn-primary btn-full">Generate Passphrase</button>
+        <div id="pp-status" class="status-line"></div>
+      </div>
+    </section>
+
+    <!-- 4. Two-Factor Auth -->
+    <section id="page-twofa" class="page">
+      <div class="topbar">
+        <div>
+          <h2>Two-Factor Authentication (TOTP)</h2>
+          <p>Generate a TOTP secret and QR code, view the 6-digit token, and verify codes.</p>
+        </div>
+        <span class="page-badge">RFC 6238</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-tag">Authenticator Setup</div>
+          <div id="tfa-qr" class="qr-frame">QR Code<br />(Click Generate)</div>
+          <input id="tfa-account" class="mb-10" type="text" value="student@univ-ouargla.dz" placeholder="Account name..." />
+          <button id="tfa-setup" class="btn btn-primary btn-full">Generate Secret &amp; QR</button>
+        </div>
+
+        <div class="card">
+          <div class="section-tag">Live Token &amp; Verification</div>
+          <div class="output-wrap mb-10">
+            <input id="tfa-secret" type="text" readonly placeholder="Secret key will appear here..." style="font-size: 13px;" />
+            <button id="tfa-copy" class="icon-btn" title="Copy secret">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+
+          <div class="totp-box">
+            <div class="row row-between">
+              <span id="tfa-code" class="totp-code">------</span>
+              <span id="tfa-timer" style="font-size: 12.5px; color: var(--muted);">Expires in --s</span>
+            </div>
+            <div class="progress-track">
+              <div id="tfa-bar" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="grow">
+              <input id="tfa-verify-input" type="text" maxlength="6" placeholder="Enter 6-digit code" style="font-family: var(--mono);" />
+            </div>
+            <button id="tfa-verify-btn" class="btn btn-neutral">Verify</button>
+          </div>
+          <div id="tfa-status" class="status-line" style="font-weight: 600;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Breach Checker -->
+    <section id="page-breach" class="page">
+      <div class="topbar">
+        <div>
+          <h2>Breached Password Analysis</h2>
+          <p>Check Have I Been Pwned via k-anonymity (only a 5-char SHA-1 prefix is transmitted).</p>
+        </div>
+        <span class="page-badge">k-Anonymity</span>
+      </div>
+
+      <div class="card card-narrow">
+        <div class="section-tag">HIBP Range Lookup</div>
+        <div class="row">
+          <div class="output-wrap grow mb-0">
+            <input id="br-input" type="password" placeholder="Enter a password to check..." style="font-family: var(--sans);" />
+            <button id="br-toggle" class="icon-btn" title="Show/Hide">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <button id="br-btn" class="btn btn-primary">Check Breaches</button>
+        </div>
+
+        <div id="br-banner" class="banner">
+          <div id="br-title" class="banner-title">Status: Waiting for input.</div>
+          <div id="br-sub" class="banner-sub">Your plaintext password never leaves this device.</div>
+        </div>
+
+        <div class="stat-row stat-row-2">
+          <div class="stat-tile">
+            <div id="br-prefix" class="stat-val">-</div>
+            <div class="stat-lbl">SHA-1 Prefix Sent</div>
+          </div>
+          <div class="stat-tile">
+            <div id="br-count" class="stat-val">-</div>
+            <div class="stat-lbl">Breach Occurrences</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
